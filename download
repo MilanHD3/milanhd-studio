@@ -1,4 +1,7 @@
-.DS_Store
-Thumbs.db
 node_modules/
-.vscode/
+.env
+data/
+tickets.db*
+uploads/
+*.log
+.DS_Store
