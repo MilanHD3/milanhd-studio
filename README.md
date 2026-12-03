@@ -1,36 +1,62 @@
-# MilanHD's Studio – Website
+# ⚡ MilanHD Support Center
 
-Website von MilanHD's Studio, einem unabhängigen Roblox Game Development Studio.
-Enthält: Spiele, Studio-Infos, Team, News, Countdown, Roadmap, Galerie, Wiki und Bewerbung.
+Ticket-System für die MilanHD Community: Support-Portal für Mitglieder, Dashboard und Chat für das Team, Discord-Login und Discord-Benachrichtigungen.
 
-## Ordner
+## Funktionen
+- Login über Discord (OAuth2), kein eigenes Passwort
+- Tickets mit 8 Kategorien, Betreff, Beschreibung und optionalem Anhang (PNG/JPG/GIF/WEBP/PDF/TXT, max. 8 MB)
+- Team-Dashboard mit Suche, Filtern (offen, geschlossen, unbearbeitet) und Status-Badges
+- Ticket-Chat mit Verlauf, Zeitstempeln, Anhängen, Zuweisung, Schließen und Wieder-Öffnen
+- Rollen: ➥ \| MilanHD (Vollzugriff), Community Management, Head Moderator, Moderator
+- Team-Verwaltung im Dashboard (Mitglieder per Discord-ID hinzufügen, Rolle ändern, entfernen)
+- Berechtigungen pro Rolle und Kategorie einstellbar
+- Statistiken: Gesamt, offen, in Bearbeitung, geschlossen, pro Kategorie, pro Teammitglied
+- Discord-Webhook bei neuem Ticket, neuer Nachricht, Zuweisung und Schließung
 
-- `index.html` – die komplette Website (HTML, CSS und JavaScript in einer Datei)
-- `.nojekyll` – sorgt dafür, dass GitHub Pages die Datei unverändert ausliefert
-- `.github/workflows/pages.yml` – veröffentlicht die Seite automatisch bei jedem Push auf `main`
+## Sicherheit
+- Alle Rechteprüfungen laufen auf dem Server; fremde Tickets und Anhänge liefern „nicht gefunden“
+- Session-Cookie: httpOnly, SameSite=Lax, Secure in Produktion; CSRF-Schutz über Pflicht-Header
+- Rate-Limit, Helmet-Sicherheits-Header, Upload-Prüfung mit Zufallsdateinamen
+- Secrets nur in `.env` (nicht ins Repository einchecken)
 
-## Auf GitHub veröffentlichen
+## Einrichtung
+1. **Discord-Anwendung** unter https://discord.com/developers/applications anlegen.
+   - OAuth2 → Redirect: `https://DEINE-DOMAIN/auth/callback`
+   - Optional Bot: „Server Members Intent“ aktivieren, Bot einladen (nur nötig, wenn Discord-Rollen automatisch Teamrechte geben sollen)
+2. **Webhook** im Benachrichtigungs-Kanal anlegen (Kanal → Integrationen → Webhooks).
+3. **Konfiguration**: `cp .env.example .env` und ausfüllen.
 
-1. Neues Repository auf GitHub anlegen und alle Dateien hochladen (auch den versteckten Ordner `.github`).
-2. Im Repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Auf `main` pushen. Nach ca. einer Minute ist die Seite erreichbar unter
-   `https://<dein-name>.github.io/<repo-name>/`.
+| Variable | Bedeutung |
+|---|---|
+| `BASE_URL` | Öffentliche URL, z. B. `https://support.deine-domain.de` |
+| `SESSION_SECRET` | Langer Zufallswert (mind. 24 Zeichen) |
+| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | Aus dem Developer Portal |
+| `ADMIN_IDS` | Discord-IDs der Haupt-Admins, mit Komma getrennt |
+| `WEBHOOK_URL` | Discord-Webhook für Benachrichtigungen |
+| `BOT_TOKEN`, `GUILD_ID`, `ROLE_*` | Optional: Teamrechte aus Discord-Rollen |
+| `DATA_DIR` | Ordner für Datenbank und Uploads |
 
-## Inhalte ändern (in `index.html`, ganz unten im Skript)
+4. **Starten**
+```bash
+npm install
+npm start
+```
+oder mit Docker:
+```bash
+docker compose up -d --build
+```
+5. **HTTPS** davorschalten (z. B. Caddy oder nginx) und `NODE_ENV=production` setzen. Ohne HTTPS ist der Login nicht sicher.
 
-| Variable | Inhalt |
-|----------|--------|
-| `TEAM`   | Team-Rollen und Mitglieder |
-| `NEWS`   | Ankündigungen |
-| `ROAD`   | Roadmap |
-| `CD`     | Countdown (Titel und Datum) |
-| `GAL`    | Galerie-Platzhalter |
-| `WIKI`   | Wiki-Einträge |
+## Team verwalten
+Als Haupt-Admin (`ADMIN_IDS`) anmelden → Tab „👥 Team“ → Discord-ID, Name und Rolle eintragen. Die Discord-ID findest du mit aktiviertem Entwicklermodus per Rechtsklick auf das Profil → „Benutzer-ID kopieren“.
 
-## Wichtig: Bewerbung, Admin-Bereich und Live-Zahlen
+## Projektstruktur
+```
+server.js        API, Login, Rechteprüfung, Webhook
+public/          Oberfläche (index.html, app.js, style.css)
+Dockerfile, docker-compose.yml
+```
 
-Diese drei Funktionen nutzen die Datenbank der claude.ai-Veröffentlichung und laufen
-**nicht auf GitHub Pages**. Dort zeigt das Formular einen Hinweis auf Discord, und der
-Admin-Bereich ist nicht verfügbar. Alles andere funktioniert normal.
-Für eine Bewerbung auf GitHub Pages wird ein eigenes Backend benötigt
-(z. B. Server, Discord-Bot oder Formular-Dienst).
+## Geplant
+- Privater Discord-Ticketkanal per Bot mit Nachrichten-Sync
+- Verwaltung der Kategorien im Dashboard
